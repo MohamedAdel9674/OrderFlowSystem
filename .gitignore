@@ -1,0 +1,14 @@
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+
+# Build results
+[Bb]in/
+[Oo]bj/
+
+# Mac / Linux
+.DS_Store
+
+# User-specific appsettings
+appsettings.Development.json
