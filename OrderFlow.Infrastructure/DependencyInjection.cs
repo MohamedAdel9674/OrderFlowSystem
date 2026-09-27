@@ -20,6 +20,15 @@ namespace OrderFlow.Infrastructure
             {
                 options.Configuration = configuration.GetConnectionString("Redis");
             });
+            var sqlConnection = configuration.GetConnectionString("DefaultConnection")
+                 ?? throw new InvalidOperationException("SQL Connection string is missing in appsettings.json.");
+
+            var redisConnection = configuration.GetConnectionString("Redis")
+                 ?? throw new InvalidOperationException("Redis Connection string is missing in appsettings.json.");
+
+            services.AddHealthChecks()
+                .AddSqlServer(connectionString: sqlConnection, name: "SQL Server")
+                .AddRedis(redisConnectionString: redisConnection, name: "Redis");
             services.AddHostedService<OrderProcessingBackgroundService>();
             return services;
         }

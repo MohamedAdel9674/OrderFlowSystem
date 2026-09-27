@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
+using OrderFlow.Application.Common;
 using OrderFlow.Application.Common.Interfaces;
 using OrderFlow.Domain.Shared;
 
@@ -16,6 +17,7 @@ namespace OrderFlow.Application.Features.Orders.GetOrders
 
         public async Task<ResultT<List<GetOrdersDto>>> Handle(GetOrdersQuery request, CancellationToken cancellationToken)
         {
+            using var activity = DiagnosticsConfig.ActivitySource.StartActivity("GetOrders");
             var query = _Context.Orders.AsQueryable();
             if(request.CustomerId.HasValue)
             {

@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using OrderFlow.Application.Abstractions.Caching;
+using OrderFlow.Application.Common;
 using OrderFlow.Application.Common.Interfaces;
 using OrderFlow.Domain.Enums;
 using OrderFlow.Domain.ReadModels;
@@ -28,6 +29,7 @@ namespace OrderFlow.Infrastructure.BackgroundJobs
             {
                 try
                 {
+                    _logger.LogInformation("Background Worker started processing pending orders.");
                     using var scope = _serviceProvider.CreateScope();
 
                     var dbContext = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
@@ -46,7 +48,8 @@ namespace OrderFlow.Infrastructure.BackgroundJobs
                         }
 
                         await dbContext.SaveChangesAsync(stoppingToken);
-                        _logger.LogInformation($"Processed {pendingOrders.Count} orders to Completed.");
+                        _logger.LogInformation("Processed {Count} orders to Completed.", pendingOrders.Count);
+                        DiagnosticsConfig.PendingOrdersCounter.Add(-pendingOrders.Count);
                     }
 
                     await dbContext.OrderDashboardReadModels.ExecuteDeleteAsync(stoppingToken);
@@ -67,8 +70,9 @@ namespace OrderFlow.Infrastructure.BackgroundJobs
                         await dbContext.OrderDashboardReadModels.AddRangeAsync(summaryData, stoppingToken);
                         await dbContext.SaveChangesAsync(stoppingToken);
                     }
-
+                    _logger.LogInformation("Background Worker successfully processed {Count} pending orders.", pendingOrders.Count);
                     _logger.LogInformation("Materialized View refreshed successfully.");
+                    DiagnosticsConfig.WorkerActivityCounter.Add(1);
                 }
                 catch (Exception ex)
                 {
