@@ -14,7 +14,7 @@ namespace OrderFlow.Application.Common.Behaviors
         }
         public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
         {
-            if(_validators.Any())
+            if(!_validators.Any())
                 return await next();
             var context = new ValidationContext<TRequest>(request);
             var ValidationResult = await Task.WhenAll(_validators.Select(s => s.ValidateAsync(context, cancellationToken)));
